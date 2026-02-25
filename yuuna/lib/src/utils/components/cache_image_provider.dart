@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +18,7 @@ class CacheImageProvider extends ImageProvider<CacheImageProvider> {
   final Uint8List img;
 
   @override
-  ImageStreamCompleter load(CacheImageProvider key, DecoderCallback decode) {
+  ImageStreamCompleter loadImage(CacheImageProvider key, ImageDecoderCallback decode) {
     return MultiFrameImageStreamCompleter(
       codec: _loadAsync(decode),
       scale: 1,
@@ -29,7 +29,7 @@ class CacheImageProvider extends ImageProvider<CacheImageProvider> {
     );
   }
 
-  Future<Codec> _loadAsync(DecoderCallback decode) async {
+  Future<ui.Codec> _loadAsync(ImageDecoderCallback decode) async {
     // the DefaultCacheManager() encapsulation, it get cache from local storage.
     final Uint8List bytes = img;
 
@@ -39,7 +39,8 @@ class CacheImageProvider extends ImageProvider<CacheImageProvider> {
       throw StateError('$tag is empty and cannot be loaded as an image.');
     }
 
-    return decode(bytes);
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    return decode(buffer);
   }
 
   @override
